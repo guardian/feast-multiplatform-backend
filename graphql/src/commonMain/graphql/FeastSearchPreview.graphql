@@ -1,0 +1,44 @@
+query FeastSearchPreview($terms: String!, $limit: Int!) {
+    recentSearchTerms(
+        startsWith: $terms
+        limit: $limit
+        orderBy: avgScore
+        global: false
+    ) {
+        searchString
+        maxScore
+        avgScore
+        searchCount
+        resultCount
+    }
+
+    recipes(
+        limit: $limit
+        startsWith: $terms
+    ) {
+        id
+        title
+        featuredImage {
+            templateUrl
+        }
+        contributors {
+            webTitle
+        }
+        diets
+    }
+
+    chefs(
+        limit: $limit
+        startsWith: $terms
+    ) {
+        __typename
+        ... on ChefBio {
+            contributorId
+            webTitle
+            bylineImageUrl
+        }
+        ... on byline {
+            webTitle
+        }
+    }
+}

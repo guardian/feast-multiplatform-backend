@@ -4,6 +4,7 @@ import com.gu.recipe.backend.graphql.GraphQlResult
 import com.gu.recipe.backend.graphql.client.FeastGraphQlClient
 import com.gu.recipe.backend.graphql.generated.CuratedContainerByIdQuery
 import com.gu.recipe.backend.graphql.generated.FaciaChefSearchQuery
+import com.gu.recipe.backend.graphql.generated.FeastSearchPreviewQuery
 import com.gu.recipe.backend.graphql.generated.GetDishOfTheDayRecipeQuery
 import com.gu.recipe.backend.graphql.generated.GetFrontsByRegionQuery
 import com.gu.recipe.backend.graphql.generated.GetRecipeBatchQuery
@@ -16,6 +17,17 @@ import com.gu.recipe.backend.graphql.generated.type.Regions
 class ApolloRecipeGraphQlDataSource(
     private val feastGraphQlClient: FeastGraphQlClient,
 ) : RecipeGraphQlDataSource {
+
+    override suspend fun searchPreview(
+        terms: String,
+        limit: Int,
+    ): GraphQlResult<FeastSearchPreviewQuery.Data> =
+        feastGraphQlClient.query(
+            FeastSearchPreviewQuery(
+                terms = terms,
+                limit = limit,
+            ),
+        )
 
     override suspend fun getFrontByRegion(
         region: Regions, edition: Editions, recipesLimit: Int
