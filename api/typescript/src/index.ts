@@ -6,6 +6,8 @@ import type {
   FaciaChefSearchQueryVariables,
   FaciaRecipeSearchQuery,
   FaciaRecipeSearchQueryVariables,
+  FeastSearchPreviewQuery,
+  FeastSearchPreviewQueryVariables,
   GetDishOfTheDayRecipeQuery,
   GetDishOfTheDayRecipeQueryVariables,
   GetFrontsByRegionQuery,
@@ -21,6 +23,13 @@ export class FeastGraphQL {
 
   constructor(baseUrl: string) {
     this.client = new KotlinFeastGraphQL(baseUrl);
+  }
+
+  async searchPreview(
+    terms: FeastSearchPreviewQueryVariables["terms"],
+    limit: FeastSearchPreviewQueryVariables["limit"] = 3,
+  ): Promise<FeastSearchPreviewQuery> {
+    return JSON.parse(await this.client.searchPreview(terms, limit));
   }
 
   async getFrontByRegion(
