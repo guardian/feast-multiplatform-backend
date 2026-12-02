@@ -6,6 +6,7 @@ export default {
     scalars: {
       LocalDateTime: "string",
       ZonedDateTime: "string",
+      Instant: "string",
       date: "string",
       uuid: "string",
       RawJson: "unknown",
