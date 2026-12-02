@@ -3,6 +3,7 @@ package com.gu.recipe.backend.repository
 import com.gu.recipe.backend.exceptions.*
 import com.gu.recipe.backend.graphql.generated.CuratedContainerByIdQuery
 import com.gu.recipe.backend.graphql.generated.FaciaChefSearchQuery
+import com.gu.recipe.backend.graphql.generated.FeastSearchPreviewQuery
 import com.gu.recipe.backend.graphql.generated.GetDishOfTheDayRecipeQuery
 import com.gu.recipe.backend.graphql.generated.GetFrontsByRegionQuery
 import com.gu.recipe.backend.graphql.generated.GetRecipeBatchQuery
@@ -15,6 +16,32 @@ import kotlin.coroutines.cancellation.CancellationException
  * Repository for GraphQL API retrieval operations.
  */
 interface GraphQLRepository {
+    /**
+     * Previews matching recent terms, recipes, chefs, and bylines by prefix.
+     *
+     * @param terms the search prefix.
+     * @param limit the maximum number of results in each result group.
+     * @return all search result groups from a single GraphQL request.
+     * @throws IllegalArgumentException when [terms] is blank or [limit] is not positive.
+     * @throws GraphQLResponseException when the GraphQL response is invalid.
+     * @throws GraphQLMissingDataException when required data is missing from the response.
+     * @throws GraphQLTransportException when the transport layer fails.
+     * @throws GraphQLUnexpectedException when an unexpected error occurs.
+     * @throws CancellationException when the coroutine is cancelled.
+     */
+    @Throws(
+        IllegalArgumentException::class,
+        GraphQLResponseException::class,
+        GraphQLMissingDataException::class,
+        GraphQLTransportException::class,
+        GraphQLUnexpectedException::class,
+        CancellationException::class,
+    )
+    suspend fun searchPreview(
+        terms: String,
+        limit: Int = 3,
+    ): FeastSearchPreviewQuery.Data
+
     /**
      * Fetches fronts for a specific region and edition.
      *

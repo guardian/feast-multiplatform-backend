@@ -4,6 +4,7 @@ import com.gu.recipe.backend.exceptions.toRepositoryException
 import com.gu.recipe.backend.graphql.GraphQlResult
 import com.gu.recipe.backend.graphql.generated.CuratedContainerByIdQuery
 import com.gu.recipe.backend.graphql.generated.FaciaChefSearchQuery
+import com.gu.recipe.backend.graphql.generated.FeastSearchPreviewQuery
 import com.gu.recipe.backend.graphql.generated.GetDishOfTheDayRecipeQuery
 import com.gu.recipe.backend.graphql.generated.GetFrontsByRegionQuery
 import com.gu.recipe.backend.graphql.generated.GetRecipeBatchQuery
@@ -16,6 +17,17 @@ import com.gu.recipe.backend.graphql.repository.RecipeGraphQlDataSource
 internal class GraphQlRepositoryImpl(
     private val dataSource: RecipeGraphQlDataSource,
 ) : GraphQLRepository {
+
+    override suspend fun searchPreview(
+        terms: String,
+        limit: Int,
+    ): FeastSearchPreviewQuery.Data {
+        val trimmedTerms = terms.trim()
+        require(trimmedTerms.isNotBlank()) { "Search terms must not be blank" }
+        require(limit > 0) { "Search limit must be greater than zero" }
+
+        return dataSource.searchPreview(trimmedTerms, limit).getOrThrow()
+    }
 
     override suspend fun getFrontByRegion(
         region: Regions,
