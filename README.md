@@ -129,6 +129,7 @@ for Node.js) to resolve the ES modules and declarations.
 
 The exported `FeastGraphQL` methods return native Promises of typed JavaScript objects:
 
+- `searchPreview(terms, limit = 3)` returns `FeastSearchPreviewQuery`, containing matching recent terms, recipes, and chef profiles from one request.
 - `getFrontByRegion(region, edition, recipesLimit)` returns `GetFrontsByRegionQuery["Front"]`.
 - `getDishOfTheDayContainer(region, edition)` returns `GetDishOfTheDayRecipeQuery["Container"]`, including `null`.
 - `getCuratedCollection(collectionId)` returns `CuratedContainerByIdQuery["curatedContainerById"]`, including `null`, and validates the UUID.

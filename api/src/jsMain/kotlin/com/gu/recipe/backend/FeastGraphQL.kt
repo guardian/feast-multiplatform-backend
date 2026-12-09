@@ -15,6 +15,7 @@ import com.gu.recipe.backend.graphql.generated.adapter.GetDishOfTheDayRecipeQuer
 import com.gu.recipe.backend.graphql.generated.adapter.GetFrontsByRegionQuery_ResponseAdapter
 import com.gu.recipe.backend.graphql.generated.adapter.FaciaRecipeSearchQuery_ResponseAdapter
 import com.gu.recipe.backend.graphql.generated.adapter.FaciaChefSearchQuery_ResponseAdapter
+import com.gu.recipe.backend.graphql.generated.adapter.FeastSearchPreviewQuery_ResponseAdapter
 import com.gu.recipe.backend.graphql.generated.adapter.GetRecipeBatchQuery_ResponseAdapter
 import com.gu.recipe.backend.graphql.generated.type.Editions
 import com.gu.recipe.backend.graphql.generated.type.Regions
@@ -34,6 +35,14 @@ class FeastGraphQL(baseUrl: String) {
     private val repository = GraphQlRepositoryImpl(
         ApolloRecipeGraphQlDataSource(FeastGraphQlClient(client)),
     )
+
+    fun searchPreview(terms: String, limit: Int = 3): Promise<String> = scope.promise {
+        val result = repository.searchPreview(terms, limit)
+        buildJsonString {
+            FeastSearchPreviewQuery_ResponseAdapter.Data.obj()
+                .toJson(this, CustomScalarAdapters.Empty, result)
+        }
+    }
 
     fun getFrontByRegion(region: String, edition: String, recipesLimit: Int): Promise<String> =
         scope.promise {

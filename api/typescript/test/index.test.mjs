@@ -23,6 +23,37 @@ async function withResponse(response, block) {
   }
 }
 
+test("search preview returns all groups and forwards trimmed terms with the default limit", async () => {
+  const data = {
+    recentSearchTerms: [{ searchString: "soup", maxScore: null, avgScore: 0.75, searchCount: 2, resultCount: 4 }],
+    recipes: [{
+      id: "recipe-2",
+      title: null,
+      featuredImage: null,
+      contributors: [{ webTitle: "Jane Chef" }],
+      diets: [],
+    }],
+    chefs: [
+      { __typename: "ChefBio", contributorId: "chef-1", webTitle: "Jane Chef", bylineImageUrl: null },
+      { __typename: "byline" },
+    ],
+  };
+  await withResponse({ data }, async (api, requests) => {
+    assert.deepEqual(await api.searchPreview("  soup  "), data);
+    assert.equal(requests.length, 1);
+    assert.equal(requests[0].operationName, "FeastSearchPreview");
+    assert.deepEqual(requests[0].variables, { terms: "soup", limit: 3 });
+  });
+});
+
+test("search preview forwards explicit limits and preserves empty groups", async () => {
+  const data = { recentSearchTerms: [], recipes: [], chefs: [] };
+  await withResponse({ data }, async (api, requests) => {
+    assert.deepEqual(await api.searchPreview("soup", 7), data);
+    assert.deepEqual(requests[0].variables, { terms: "soup", limit: 7 });
+  });
+});
+
 test("fronts return objects with discriminated union members", async () => {
   const fronts = [{
     title: "Web",
@@ -144,6 +175,9 @@ test("missing containers and search return native null", async () => {
 
 test("invalid inputs reject without making requests", async () => {
   await withResponse({}, async (api, requests) => {
+    await assert.rejects(api.searchPreview("   "), /Search terms must not be blank/);
+    await assert.rejects(api.searchPreview("soup", 0), /Search limit must be greater than zero/);
+    await assert.rejects(api.searchPreview("soup", -1), /Search limit must be greater than zero/);
     await assert.rejects(api.getCuratedCollection("invalid"), /Invalid collectionId UUID/);
     await assert.rejects(api.getFrontByRegion("unknown", "all", 10), /Unknown region/);
     await assert.rejects(api.getDishOfTheDayContainer("northern", "unknown"), /Unknown edition/);

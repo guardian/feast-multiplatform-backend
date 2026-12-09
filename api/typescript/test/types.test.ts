@@ -4,6 +4,7 @@ import {
   type Editions,
   type FaciaChefSearchQuery,
   type FaciaRecipeSearchQuery,
+  type FeastSearchPreviewQuery,
   type GetDishOfTheDayRecipeQuery,
   type GetFrontsByRegionQuery,
   type GetRecipeBatchQuery,
@@ -11,6 +12,7 @@ import {
 } from "../../build/dist/js/typescriptLibrary/index.js";
 
 function checkContracts(api: FeastGraphQL, region: Regions, edition: Editions) {
+  const feastSearchPreview: Promise<FeastSearchPreviewQuery> = api.searchPreview("  soup  ", 5);
   const fronts: Promise<GetFrontsByRegionQuery["Front"]> = api.getFrontByRegion(region, edition, 10);
   const dish: Promise<GetDishOfTheDayRecipeQuery["Container"]> = api.getDishOfTheDayContainer(region, edition);
   const collection: Promise<CuratedContainerByIdQuery["curatedContainerById"]> =
@@ -20,6 +22,7 @@ function checkContracts(api: FeastGraphQL, region: Regions, edition: Editions) {
   const chefs: Promise<FaciaChefSearchQuery["chefs"]> = api.faciaChefSearch(10, "chef");
   const recipes: Promise<GetRecipeBatchQuery["recipes"]> = api.getRecipeBatch(["recipe-1"]);
   api.faciaRecipeSearch("");
+  api.searchPreview("soup");
 
   // @ts-expect-error Sort field must be a known sortable date.
   api.faciaRecipeSearch("soup", null, null, "unknown");
@@ -31,6 +34,10 @@ function checkContracts(api: FeastGraphQL, region: Regions, edition: Editions) {
   api.getRecipeBatch([10]);
   // @ts-expect-error Recipe IDs must be supplied as a list.
   api.getRecipeBatch("recipe-1");
+  // @ts-expect-error Search terms must be strings.
+  api.searchPreview(10);
+  // @ts-expect-error Search limit must be a number.
+  api.searchPreview("soup", "5");
 
   // @ts-expect-error Invalid region must not compile.
   api.getFrontByRegion("unknown", edition, 10);
@@ -41,7 +48,7 @@ function checkContracts(api: FeastGraphQL, region: Regions, edition: Editions) {
   // @ts-expect-error A nullable container must not be treated as always present.
   const nonNullableDish: Promise<NonNullable<GetDishOfTheDayRecipeQuery["Container"]>> = dish;
 
-  return { fronts, dish, collection, search, chefs, recipes };
+  return { fronts, dish, collection, search, feastSearchPreview, chefs, recipes };
 }
 
 function checkUnion(item: GetFrontsByRegionQuery["Front"][number]["items"][number]) {
