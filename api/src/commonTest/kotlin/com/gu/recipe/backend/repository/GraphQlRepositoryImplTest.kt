@@ -92,14 +92,12 @@ class GraphQlRepositoryImplTest {
         )
         val chefs = listOf(
             FeastSearchPreviewQuery.Chef(
-                __typename = "byline",
-                onChefBio = null,
-                onByline = FeastSearchPreviewQuery.OnByline("Kitchen Team"),
+                __typename = "ChefBio",
+                onChefBio = FeastSearchPreviewQuery.OnChefBio("chef-2", "Kitchen Team", null),
             ),
             FeastSearchPreviewQuery.Chef(
                 __typename = "ChefBio",
                 onChefBio = FeastSearchPreviewQuery.OnChefBio("chef-1", "Jane Chef", null),
-                onByline = null,
             ),
         )
         val expected = FeastSearchPreviewQuery.Data(suggestions, recipes, chefs)

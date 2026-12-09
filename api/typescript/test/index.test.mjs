@@ -35,7 +35,7 @@ test("search preview returns all groups and forwards trimmed terms with the defa
     }],
     chefs: [
       { __typename: "ChefBio", contributorId: "chef-1", webTitle: "Jane Chef", bylineImageUrl: null },
-      { __typename: "byline", webTitle: "The Kitchen" },
+      { __typename: "byline" },
     ],
   };
   await withResponse({ data }, async (api, requests) => {

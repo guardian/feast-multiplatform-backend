@@ -37,8 +37,5 @@ query FeastSearchPreview($terms: String!, $limit: Int!) {
             webTitle
             bylineImageUrl
         }
-        ... on byline {
-            webTitle
-        }
     }
 }

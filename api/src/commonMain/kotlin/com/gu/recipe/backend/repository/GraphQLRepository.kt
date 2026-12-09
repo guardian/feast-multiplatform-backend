@@ -17,7 +17,7 @@ import kotlin.coroutines.cancellation.CancellationException
  */
 interface GraphQLRepository {
     /**
-     * Previews matching recent terms, recipes, chefs, and bylines by prefix.
+     * Previews matching recent terms, recipes, and chef profiles by prefix.
      *
      * @param terms the search prefix.
      * @param limit the maximum number of results in each result group.
