@@ -14,6 +14,7 @@ plugins.withType<YarnPlugin> {
         resolution("serialize-javascript", "7.1.4")
         // KMP runtime dependencies still request an affected, exact ws version.
         resolution("ws", "8.22.0")
+        resolution("cross-spawn", "^7")
     }
 }
 
