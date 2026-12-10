@@ -7,6 +7,11 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  id-token: write
+
+env:
+  # Must match the audience expected by the Feast GraphQL server when validating the OIDC token
+  FEAST_GRAPHQL_OIDC_AUDIENCE: feast-graphql-introspection
 
 jobs:
   check-schema-drift:
@@ -23,12 +28,24 @@ jobs:
       - name: Install graphql-inspector
         run: npm install -g @graphql-inspector/cli
 
+      # OIDC tokens are short-lived, so fetch immediately before use
+      - name: Get OIDC token for introspection
+        id: oidc
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const token = await core.getIDToken(process.env.FEAST_GRAPHQL_OIDC_AUDIENCE);
+            core.setSecret(token);  // Mark the OIDC token as a secret so it is not exposed in logs
+            core.setOutput('token', token);
+
       - name: Check GraphQL schema drift
         id: drift_check
         env:
           FEAST_GRAPHQL_INTROSPECTION_URL: ${{ vars.FEAST_GRAPHQL_INTROSPECTION_URL }}
+          # Also consumed by graphql:downloadFeastApolloSchemaFromIntrospection (see graphql/build.gradle.kts)
+          FEAST_GRAPHQL_INTROSPECTION_HEADERS: "Authorization: Bearer ${{ steps.oidc.outputs.token }}"
         run: |
-          if ! npx graphql-inspector diff ${FEAST_GRAPHQL_INTROSPECTION_URL} graphql/src/commonMain/graphql/schema.graphqls --fail-on-breaking; then
+          if ! npx graphql-inspector diff "${FEAST_GRAPHQL_INTROSPECTION_URL}" graphql/src/commonMain/graphql/schema.graphqls --left-header "${FEAST_GRAPHQL_INTROSPECTION_HEADERS}" --fail-on-breaking; then
             ./gradlew graphql:downloadFeastApolloSchemaFromIntrospection
             echo "drift_detected=true" >> "$GITHUB_OUTPUT"
           else
