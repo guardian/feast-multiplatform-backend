@@ -13,7 +13,7 @@ plugins.withType<YarnPlugin> {
         // Mocha 12 updates the serializer but is incompatible with Kotlin's test reporter.
         resolution("serialize-javascript", "7.1.4")
         // KMP runtime dependencies still request an affected, exact ws version.
-        resolution("ws", "8.22.0")
+        resolution("ws", "8.23.0")
         resolution("cross-spawn", "^7")
     }
 }
