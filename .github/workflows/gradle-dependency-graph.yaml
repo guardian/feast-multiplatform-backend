@@ -14,7 +14,7 @@ jobs:
           - os: ubuntu-latest
             targets: testDebugUnitTest testReleaseUnitTest
           - os: ubuntu-latest
-            targets: ":api:testJavaScriptLibrary :api:jsNodeTest :graphql:jsNodeTest"
+            targets: ":api:testJavaScriptLibrary :api:jsNodeTest :graphql:jsNodeTest :api:jsBrowserTest :graphql:jsBrowserTest"
           - os: macos-latest
             targets: iosSimulatorArm64Test
     runs-on: ${{ matrix.os }}
