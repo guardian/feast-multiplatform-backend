@@ -89,7 +89,7 @@ Code-generation dependencies are pinned in `api/typescript/package-lock.json` an
 Changes to the schema or operations trigger regeneration during the Gradle package build.
 
 Kotlin/JS build tools use `kotlin-js-store/yarn.lock`. The root Gradle build resolves
-`serialize-javascript` to 7.1.4 and `ws` to 8.22.0. These overrides are needed because
+`serialize-javascript` to 7.1.4 and `ws` to 8.23.0. These overrides are needed because
 Mocha 12 (which updates the serializer) is incompatible with Kotlin's test reporter,
 and upstream KMP dependencies still request an affected exact `ws` version.
 After changing these settings, regenerate the lock with `./gradlew kotlinUpgradeYarnLock`.
