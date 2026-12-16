@@ -1,0 +1,10 @@
+query PopularSearchTerms($limit: Int!) {
+    recentSearchTerms(
+        limit: $limit
+        orderBy: searchCount
+        global: false
+    ) {
+        searchString
+        searchCount
+    }
+}
