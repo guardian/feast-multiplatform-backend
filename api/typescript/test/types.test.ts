@@ -8,10 +8,12 @@ import {
   type GetDishOfTheDayRecipeQuery,
   type GetFrontsByRegionQuery,
   type GetRecipeBatchQuery,
+  type PopularSearchTermsQuery,
   type Regions,
 } from "../../build/dist/js/typescriptLibrary/index.js";
 
 function checkContracts(api: FeastGraphQL, region: Regions, edition: Editions) {
+  const popularSearchTerms: Promise<PopularSearchTermsQuery> = api.popularSearchTerms();
   const feastSearchPreview: Promise<FeastSearchPreviewQuery> = api.searchPreview("  soup  ", 5);
   const fronts: Promise<GetFrontsByRegionQuery["Front"]> = api.getFrontByRegion(region, edition, 10);
   const dish: Promise<GetDishOfTheDayRecipeQuery["Container"]> = api.getDishOfTheDayContainer(region, edition);
@@ -38,6 +40,8 @@ function checkContracts(api: FeastGraphQL, region: Regions, edition: Editions) {
   api.searchPreview(10);
   // @ts-expect-error Search limit must be a number.
   api.searchPreview("soup", "5");
+  // @ts-expect-error Popular search terms limit must be a number.
+  api.popularSearchTerms("5");
 
   // @ts-expect-error Invalid region must not compile.
   api.getFrontByRegion("unknown", edition, 10);
@@ -48,7 +52,7 @@ function checkContracts(api: FeastGraphQL, region: Regions, edition: Editions) {
   // @ts-expect-error A nullable container must not be treated as always present.
   const nonNullableDish: Promise<NonNullable<GetDishOfTheDayRecipeQuery["Container"]>> = dish;
 
-  return { fronts, dish, collection, search, feastSearchPreview, chefs, recipes };
+  return { fronts, dish, collection, search, feastSearchPreview, popularSearchTerms, chefs, recipes };
 }
 
 function checkUnion(item: GetFrontsByRegionQuery["Front"][number]["items"][number]) {

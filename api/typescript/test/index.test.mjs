@@ -54,6 +54,30 @@ test("search preview forwards explicit limits and preserves empty groups", async
   });
 });
 
+test("popular search terms return ordered results with the default limit", async () => {
+  const data = {
+    recentSearchTerms: [
+      { searchString: "christmas", searchCount: 58 },
+      { searchString: "cauliflower", searchCount: 50 },
+      { searchString: "christmas", searchCount: 48 },
+    ],
+  };
+  await withResponse({ data }, async (api, requests) => {
+    assert.deepEqual(await api.popularSearchTerms(), data);
+    assert.equal(requests.length, 1);
+    assert.equal(requests[0].operationName, "PopularSearchTerms");
+    assert.deepEqual(requests[0].variables, { limit: 5 });
+  });
+});
+
+test("popular search terms forward explicit limits and preserve empty results", async () => {
+  const data = { recentSearchTerms: [] };
+  await withResponse({ data }, async (api, requests) => {
+    assert.deepEqual(await api.popularSearchTerms(8), data);
+    assert.deepEqual(requests[0].variables, { limit: 8 });
+  });
+});
+
 test("fronts return objects with discriminated union members", async () => {
   const fronts = [{
     title: "Web",
@@ -175,6 +199,8 @@ test("missing containers and search return native null", async () => {
 
 test("invalid inputs reject without making requests", async () => {
   await withResponse({}, async (api, requests) => {
+    await assert.rejects(api.popularSearchTerms(0), /Popular search terms limit must be greater than zero/);
+    await assert.rejects(api.popularSearchTerms(-1), /Popular search terms limit must be greater than zero/);
     await assert.rejects(api.searchPreview("   "), /Search terms must not be blank/);
     await assert.rejects(api.searchPreview("soup", 0), /Search limit must be greater than zero/);
     await assert.rejects(api.searchPreview("soup", -1), /Search limit must be greater than zero/);

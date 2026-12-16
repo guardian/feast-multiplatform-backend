@@ -129,6 +129,7 @@ for Node.js) to resolve the ES modules and declarations.
 
 The exported `FeastGraphQL` methods return native Promises of typed JavaScript objects:
 
+- `popularSearchTerms(limit = 5)` returns `PopularSearchTermsQuery`, containing recent terms ordered by search count.
 - `searchPreview(terms, limit = 3)` returns `FeastSearchPreviewQuery`, containing matching recent terms, recipes, and chef profiles from one request.
 - `getFrontByRegion(region, edition, recipesLimit)` returns `GetFrontsByRegionQuery["Front"]`.
 - `getDishOfTheDayContainer(region, edition)` returns `GetDishOfTheDayRecipeQuery["Container"]`, including `null`.
