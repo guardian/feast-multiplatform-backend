@@ -17,6 +17,7 @@ import com.gu.recipe.backend.graphql.generated.adapter.FaciaRecipeSearchQuery_Re
 import com.gu.recipe.backend.graphql.generated.adapter.FaciaChefSearchQuery_ResponseAdapter
 import com.gu.recipe.backend.graphql.generated.adapter.FeastSearchPreviewQuery_ResponseAdapter
 import com.gu.recipe.backend.graphql.generated.adapter.GetRecipeBatchQuery_ResponseAdapter
+import com.gu.recipe.backend.graphql.generated.adapter.PopularSearchTermsQuery_ResponseAdapter
 import com.gu.recipe.backend.graphql.generated.type.Editions
 import com.gu.recipe.backend.graphql.generated.type.Regions
 import com.gu.recipe.backend.graphql.repository.ApolloRecipeGraphQlDataSource
@@ -35,6 +36,14 @@ class FeastGraphQL(baseUrl: String) {
     private val repository = GraphQlRepositoryImpl(
         ApolloRecipeGraphQlDataSource(FeastGraphQlClient(client)),
     )
+
+    fun popularSearchTerms(limit: Int = 5): Promise<String> = scope.promise {
+        val result = repository.popularSearchTerms(limit)
+        buildJsonString {
+            PopularSearchTermsQuery_ResponseAdapter.Data.obj()
+                .toJson(this, CustomScalarAdapters.Empty, result)
+        }
+    }
 
     fun searchPreview(terms: String, limit: Int = 3): Promise<String> = scope.promise {
         val result = repository.searchPreview(terms, limit)

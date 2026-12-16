@@ -13,6 +13,8 @@ import type {
   GetFrontsByRegionQuery,
   GetFrontsByRegionQueryVariables,
   GetRecipeBatchQuery,
+  PopularSearchTermsQuery,
+  PopularSearchTermsQueryVariables,
 } from "./models.js";
 
 export type * from "./schema.js";
@@ -23,6 +25,12 @@ export class FeastGraphQL {
 
   constructor(baseUrl: string) {
     this.client = new KotlinFeastGraphQL(baseUrl);
+  }
+
+  async popularSearchTerms(
+    limit: PopularSearchTermsQueryVariables["limit"] = 5,
+  ): Promise<PopularSearchTermsQuery> {
+    return JSON.parse(await this.client.popularSearchTerms(limit));
   }
 
   async searchPreview(

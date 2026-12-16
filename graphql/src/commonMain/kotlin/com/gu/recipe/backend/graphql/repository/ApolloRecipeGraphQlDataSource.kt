@@ -8,6 +8,7 @@ import com.gu.recipe.backend.graphql.generated.FeastSearchPreviewQuery
 import com.gu.recipe.backend.graphql.generated.GetDishOfTheDayRecipeQuery
 import com.gu.recipe.backend.graphql.generated.GetFrontsByRegionQuery
 import com.gu.recipe.backend.graphql.generated.GetRecipeBatchQuery
+import com.gu.recipe.backend.graphql.generated.PopularSearchTermsQuery
 import com.gu.recipe.backend.graphql.generated.FaciaRecipeSearchQuery
 import com.gu.recipe.backend.graphql.generated.type.SortableDates
 import com.apollographql.apollo.api.Optional
@@ -17,6 +18,11 @@ import com.gu.recipe.backend.graphql.generated.type.Regions
 class ApolloRecipeGraphQlDataSource(
     private val feastGraphQlClient: FeastGraphQlClient,
 ) : RecipeGraphQlDataSource {
+
+    override suspend fun popularSearchTerms(
+        limit: Int,
+    ): GraphQlResult<PopularSearchTermsQuery.Data> =
+        feastGraphQlClient.query(PopularSearchTermsQuery(limit = limit))
 
     override suspend fun searchPreview(
         terms: String,
