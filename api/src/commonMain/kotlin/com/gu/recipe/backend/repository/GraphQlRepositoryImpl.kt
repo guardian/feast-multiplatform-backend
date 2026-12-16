@@ -8,6 +8,7 @@ import com.gu.recipe.backend.graphql.generated.FeastSearchPreviewQuery
 import com.gu.recipe.backend.graphql.generated.GetDishOfTheDayRecipeQuery
 import com.gu.recipe.backend.graphql.generated.GetFrontsByRegionQuery
 import com.gu.recipe.backend.graphql.generated.GetRecipeBatchQuery
+import com.gu.recipe.backend.graphql.generated.PopularSearchTermsQuery
 import com.gu.recipe.backend.graphql.generated.FaciaRecipeSearchQuery
 import com.gu.recipe.backend.graphql.generated.type.SortableDates
 import com.gu.recipe.backend.graphql.generated.type.Editions
@@ -17,6 +18,13 @@ import com.gu.recipe.backend.graphql.repository.RecipeGraphQlDataSource
 internal class GraphQlRepositoryImpl(
     private val dataSource: RecipeGraphQlDataSource,
 ) : GraphQLRepository {
+
+    override suspend fun popularSearchTerms(
+        limit: Int,
+    ): PopularSearchTermsQuery.Data {
+        require(limit > 0) { "Popular search terms limit must be greater than zero" }
+        return dataSource.popularSearchTerms(limit).getOrThrow()
+    }
 
     override suspend fun searchPreview(
         terms: String,

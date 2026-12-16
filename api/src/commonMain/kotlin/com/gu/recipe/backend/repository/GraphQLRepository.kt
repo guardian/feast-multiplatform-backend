@@ -7,6 +7,7 @@ import com.gu.recipe.backend.graphql.generated.FeastSearchPreviewQuery
 import com.gu.recipe.backend.graphql.generated.GetDishOfTheDayRecipeQuery
 import com.gu.recipe.backend.graphql.generated.GetFrontsByRegionQuery
 import com.gu.recipe.backend.graphql.generated.GetRecipeBatchQuery
+import com.gu.recipe.backend.graphql.generated.PopularSearchTermsQuery
 import com.gu.recipe.backend.graphql.generated.FaciaRecipeSearchQuery
 import com.gu.recipe.backend.graphql.generated.type.Editions
 import com.gu.recipe.backend.graphql.generated.type.Regions
@@ -16,6 +17,30 @@ import kotlin.coroutines.cancellation.CancellationException
  * Repository for GraphQL API retrieval operations.
  */
 interface GraphQLRepository {
+    /**
+     * Fetches the most frequently searched recent terms.
+     *
+     * @param limit the maximum number of terms to return.
+     * @return popular search terms ordered by search count.
+     * @throws IllegalArgumentException when [limit] is not positive.
+     * @throws GraphQLResponseException when the GraphQL response is invalid.
+     * @throws GraphQLMissingDataException when required data is missing from the response.
+     * @throws GraphQLTransportException when the transport layer fails.
+     * @throws GraphQLUnexpectedException when an unexpected error occurs.
+     * @throws CancellationException when the coroutine is cancelled.
+     */
+    @Throws(
+        IllegalArgumentException::class,
+        GraphQLResponseException::class,
+        GraphQLMissingDataException::class,
+        GraphQLTransportException::class,
+        GraphQLUnexpectedException::class,
+        CancellationException::class,
+    )
+    suspend fun popularSearchTerms(
+        limit: Int = 5,
+    ): PopularSearchTermsQuery.Data
+
     /**
      * Previews matching recent terms, recipes, and chef profiles by prefix.
      *

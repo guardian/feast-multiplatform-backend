@@ -13,6 +13,7 @@ import com.gu.recipe.backend.graphql.generated.FeastSearchPreviewQuery
 import com.gu.recipe.backend.graphql.generated.GetDishOfTheDayRecipeQuery
 import com.gu.recipe.backend.graphql.generated.GetFrontsByRegionQuery
 import com.gu.recipe.backend.graphql.generated.GetRecipeBatchQuery
+import com.gu.recipe.backend.graphql.generated.PopularSearchTermsQuery
 import com.gu.recipe.backend.graphql.generated.type.Editions
 import com.gu.recipe.backend.graphql.generated.type.Regions
 import com.gu.recipe.backend.graphql.generated.type.SortableDates
@@ -26,6 +27,97 @@ import kotlin.test.assertNull
 import kotlin.test.assertSame
 
 class GraphQlRepositoryImplTest {
+
+    @Test
+    fun `popularSearchTerms forwards the default limit and preserves results`() = runTest {
+        val terms = listOf(
+            PopularSearchTermsQuery.RecentSearchTerm("chicken", 45),
+            PopularSearchTermsQuery.RecentSearchTerm("soup", 18),
+            PopularSearchTermsQuery.RecentSearchTerm("chicken", 12),
+        )
+        val expected = PopularSearchTermsQuery.Data(terms)
+        val dataSource = FakeRecipeGraphQlDataSource(
+            popularSearchTermsResult = GraphQlResult.Success(expected),
+        )
+
+        val result = GraphQlRepositoryImpl(dataSource).popularSearchTerms()
+
+        assertSame(expected, result)
+        assertEquals(terms, result.recentSearchTerms)
+        assertEquals(5, dataSource.capturedPopularSearchTermsLimit)
+        assertEquals(1, dataSource.popularSearchTermsCalls)
+    }
+
+    @Test
+    fun `popularSearchTerms forwards an explicit limit and accepts an empty list`() = runTest {
+        val expected = emptyPopularSearchTermsData()
+        val dataSource = FakeRecipeGraphQlDataSource(
+            popularSearchTermsResult = GraphQlResult.Success(expected),
+        )
+
+        val result = GraphQlRepositoryImpl(dataSource).popularSearchTerms(limit = 8)
+
+        assertSame(expected, result)
+        assertEquals(8, dataSource.capturedPopularSearchTermsLimit)
+        assertEquals(1, dataSource.popularSearchTermsCalls)
+    }
+
+    @Test
+    fun `popularSearchTerms rejects invalid limits before loading data`() = runTest {
+        val dataSource = FakeRecipeGraphQlDataSource()
+        val repository = GraphQlRepositoryImpl(dataSource)
+
+        assertFailsWith<IllegalArgumentException> { repository.popularSearchTerms(limit = 0) }
+        assertFailsWith<IllegalArgumentException> { repository.popularSearchTerms(limit = -1) }
+
+        assertEquals(0, dataSource.popularSearchTermsCalls)
+        assertNull(dataSource.capturedPopularSearchTermsLimit)
+    }
+
+    @Test
+    fun `popularSearchTerms maps failures to repository exceptions`() = runTest {
+        val transportCause = IllegalStateException("Network unavailable")
+        val unexpectedCause = IllegalStateException("Invalid response")
+        val failures = listOf(
+            GraphQLError.GraphQL(listOf("Popular terms failed")) to GraphQLResponseException::class,
+            GraphQLError.Transport(transportCause) to GraphQLTransportException::class,
+            GraphQLError.MissingData to GraphQLMissingDataException::class,
+            GraphQLError.Unexpected(unexpectedCause) to GraphQLUnexpectedException::class,
+        )
+
+        failures.forEach { (failure, exceptionClass) ->
+            val repository = GraphQlRepositoryImpl(
+                FakeRecipeGraphQlDataSource(
+                    popularSearchTermsResult = GraphQlResult.Failure(failure),
+                ),
+            )
+
+            val exception = assertFailsWith(exceptionClass) {
+                repository.popularSearchTerms()
+            }
+            when (failure) {
+                is GraphQLError.Transport -> assertSame(transportCause, exception.cause)
+                is GraphQLError.Unexpected -> assertSame(unexpectedCause, exception.cause)
+                else -> Unit
+            }
+        }
+    }
+
+    @Test
+    fun `popularSearchTerms propagates cancellation`() = runTest {
+        val cancellationException = CancellationException("Popular terms cancelled")
+        val repository = GraphQlRepositoryImpl(
+            FakeRecipeGraphQlDataSource(
+                popularSearchTermsException = cancellationException,
+            ),
+        )
+
+        val exception = assertFailsWith<CancellationException> {
+            repository.popularSearchTerms()
+        }
+
+        assertSame(cancellationException, exception)
+    }
 
     @Test
     fun `searchPreview forwards trimmed terms and the default limit`() = runTest {
@@ -287,6 +379,9 @@ class GraphQlRepositoryImplTest {
 }
 
 private class FakeRecipeGraphQlDataSource(
+    private val popularSearchTermsResult: GraphQlResult<PopularSearchTermsQuery.Data> =
+        GraphQlResult.Success(emptyPopularSearchTermsData()),
+    private val popularSearchTermsException: CancellationException? = null,
     private val searchPreviewResult: GraphQlResult<FeastSearchPreviewQuery.Data> =
         GraphQlResult.Success(emptySearchPreviewData()),
     private val searchPreviewException: CancellationException? = null,
@@ -306,9 +401,20 @@ private class FakeRecipeGraphQlDataSource(
 ) : RecipeGraphQlDataSource {
 
     var capturedCollectionId: String? = null
+    var capturedPopularSearchTermsLimit: Int? = null
+    var popularSearchTermsCalls: Int = 0
     var capturedSearchPreviewTerms: String? = null
     var capturedSearchPreviewLimit: Int? = null
     var searchPreviewCalls: Int = 0
+
+    override suspend fun popularSearchTerms(
+        limit: Int,
+    ): GraphQlResult<PopularSearchTermsQuery.Data> {
+        popularSearchTermsCalls += 1
+        capturedPopularSearchTermsLimit = limit
+        popularSearchTermsException?.let { throw it }
+        return popularSearchTermsResult
+    }
 
     override suspend fun searchPreview(
         terms: String,
@@ -362,3 +468,6 @@ private class FakeRecipeGraphQlDataSource(
 
 private fun emptySearchPreviewData() =
     FeastSearchPreviewQuery.Data(emptyList(), emptyList(), emptyList())
+
+private fun emptyPopularSearchTermsData() =
+    PopularSearchTermsQuery.Data(emptyList())
