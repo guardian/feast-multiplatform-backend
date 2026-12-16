@@ -14,7 +14,7 @@ let package = Package(
     targets: [
         .binaryTarget(
             name: "FeastMultiplatformBackend",
-            url: "https://github.com/guardian/feast-multiplatform-backend/releases/download/5.0.1/FeastMultiplatformBackend.xcframework.zip",
-            checksum:"5b5460d958ee2a2f42fa434c96c126dae197def9356186f6d4f8688ab2ec23ca")
+            url: "https://github.com/guardian/feast-multiplatform-backend/releases/download/6.0.0/FeastMultiplatformBackend.xcframework.zip",
+            checksum:"19b71a05e981041ed2cf02ee1448ace4e4f2619750a5827867951ff5a2546a4a")
     ]
 )
