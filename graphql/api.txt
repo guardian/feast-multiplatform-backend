@@ -1072,6 +1072,53 @@ package com.gu.recipe.backend.graphql.generated {
     property public String? title;
   }
 
+  public final class PopularSearchTermsQuery implements com.apollographql.apollo.api.Query<com.gu.recipe.backend.graphql.generated.PopularSearchTermsQuery.Data> {
+    ctor public PopularSearchTermsQuery(int limit);
+    method public com.apollographql.apollo.api.Adapter<com.gu.recipe.backend.graphql.generated.PopularSearchTermsQuery.Data> adapter();
+    method public int component1();
+    method public com.gu.recipe.backend.graphql.generated.PopularSearchTermsQuery copy(optional int limit);
+    method public String document();
+    method @InaccessibleFromKotlin public int getLimit();
+    method public String id();
+    method public String name();
+    method public com.apollographql.apollo.api.CompiledField rootField();
+    method public void serializeVariables(com.apollographql.apollo.api.json.JsonWriter writer, com.apollographql.apollo.api.CustomScalarAdapters customScalarAdapters, boolean withDefaultValues);
+    property public int limit;
+    field public static final com.gu.recipe.backend.graphql.generated.PopularSearchTermsQuery.Companion Companion;
+    field public static final String OPERATION_ID = "75cf205364264b7387afdb65abde8f3348a16d708d9da48a47e79c4dbb882385";
+    field public static final String OPERATION_NAME = "PopularSearchTerms";
+  }
+
+  public static final class PopularSearchTermsQuery.Companion implements com.apollographql.apollo.api.ExecutableDefinition<com.gu.recipe.backend.graphql.generated.PopularSearchTermsQuery.Data> {
+    method @InaccessibleFromKotlin public com.apollographql.apollo.api.Adapter<com.gu.recipe.backend.graphql.generated.PopularSearchTermsQuery.Data> getADAPTER();
+    method @InaccessibleFromKotlin public String getOPERATION_DOCUMENT();
+    method @InaccessibleFromKotlin public com.apollographql.apollo.api.CompiledField getROOT_FIELD();
+    property public com.apollographql.apollo.api.Adapter<com.gu.recipe.backend.graphql.generated.PopularSearchTermsQuery.Data> ADAPTER;
+    property public String OPERATION_DOCUMENT;
+    property public static String OPERATION_ID;
+    property public static String OPERATION_NAME;
+    property public com.apollographql.apollo.api.CompiledField ROOT_FIELD;
+  }
+
+  @com.apollographql.apollo.annotations.ApolloAdaptableWith(adapter=PopularSearchTermsQuery_ResponseAdapter.Data::class) public static final class PopularSearchTermsQuery.Data implements com.apollographql.apollo.api.Query.Data {
+    ctor public PopularSearchTermsQuery.Data(java.util.List<com.gu.recipe.backend.graphql.generated.PopularSearchTermsQuery.RecentSearchTerm> recentSearchTerms);
+    method public java.util.List<com.gu.recipe.backend.graphql.generated.PopularSearchTermsQuery.RecentSearchTerm> component1();
+    method public com.gu.recipe.backend.graphql.generated.PopularSearchTermsQuery.Data copy(optional java.util.List<com.gu.recipe.backend.graphql.generated.PopularSearchTermsQuery.RecentSearchTerm> recentSearchTerms);
+    method @InaccessibleFromKotlin public java.util.List<com.gu.recipe.backend.graphql.generated.PopularSearchTermsQuery.RecentSearchTerm> getRecentSearchTerms();
+    property public java.util.List<com.gu.recipe.backend.graphql.generated.PopularSearchTermsQuery.RecentSearchTerm> recentSearchTerms;
+  }
+
+  public static final class PopularSearchTermsQuery.RecentSearchTerm {
+    ctor public PopularSearchTermsQuery.RecentSearchTerm(String searchString, int searchCount);
+    method public String component1();
+    method public int component2();
+    method public com.gu.recipe.backend.graphql.generated.PopularSearchTermsQuery.RecentSearchTerm copy(optional String searchString, optional int searchCount);
+    method @InaccessibleFromKotlin public int getSearchCount();
+    method @InaccessibleFromKotlin public String getSearchString();
+    property public int searchCount;
+    property public String searchString;
+  }
+
 }
 
 package com.gu.recipe.backend.graphql.generated.adapter {
@@ -1611,6 +1658,31 @@ package com.gu.recipe.backend.graphql.generated.adapter {
     field public static final com.gu.recipe.backend.graphql.generated.adapter.GetRecipeBatchQuery_VariablesAdapter INSTANCE;
   }
 
+  public final class PopularSearchTermsQuery_ResponseAdapter {
+    field public static final com.gu.recipe.backend.graphql.generated.adapter.PopularSearchTermsQuery_ResponseAdapter INSTANCE;
+  }
+
+  public static final class PopularSearchTermsQuery_ResponseAdapter.Data implements com.apollographql.apollo.api.Adapter<com.gu.recipe.backend.graphql.generated.PopularSearchTermsQuery.Data> {
+    method public com.gu.recipe.backend.graphql.generated.PopularSearchTermsQuery.Data fromJson(com.apollographql.apollo.api.json.JsonReader reader, com.apollographql.apollo.api.CustomScalarAdapters customScalarAdapters);
+    method @InaccessibleFromKotlin public java.util.List<java.lang.String> getRESPONSE_NAMES();
+    method public void toJson(com.apollographql.apollo.api.json.JsonWriter writer, com.apollographql.apollo.api.CustomScalarAdapters customScalarAdapters, com.gu.recipe.backend.graphql.generated.PopularSearchTermsQuery.Data value);
+    property public java.util.List<java.lang.String> RESPONSE_NAMES;
+    field public static final com.gu.recipe.backend.graphql.generated.adapter.PopularSearchTermsQuery_ResponseAdapter.Data INSTANCE;
+  }
+
+  public static final class PopularSearchTermsQuery_ResponseAdapter.RecentSearchTerm implements com.apollographql.apollo.api.Adapter<com.gu.recipe.backend.graphql.generated.PopularSearchTermsQuery.RecentSearchTerm> {
+    method public com.gu.recipe.backend.graphql.generated.PopularSearchTermsQuery.RecentSearchTerm fromJson(com.apollographql.apollo.api.json.JsonReader reader, com.apollographql.apollo.api.CustomScalarAdapters customScalarAdapters);
+    method @InaccessibleFromKotlin public java.util.List<java.lang.String> getRESPONSE_NAMES();
+    method public void toJson(com.apollographql.apollo.api.json.JsonWriter writer, com.apollographql.apollo.api.CustomScalarAdapters customScalarAdapters, com.gu.recipe.backend.graphql.generated.PopularSearchTermsQuery.RecentSearchTerm value);
+    property public java.util.List<java.lang.String> RESPONSE_NAMES;
+    field public static final com.gu.recipe.backend.graphql.generated.adapter.PopularSearchTermsQuery_ResponseAdapter.RecentSearchTerm INSTANCE;
+  }
+
+  public final class PopularSearchTermsQuery_VariablesAdapter {
+    method public void serializeVariables(com.apollographql.apollo.api.json.JsonWriter writer, com.gu.recipe.backend.graphql.generated.PopularSearchTermsQuery value, com.apollographql.apollo.api.CustomScalarAdapters customScalarAdapters, boolean withDefaultValues);
+    field public static final com.gu.recipe.backend.graphql.generated.adapter.PopularSearchTermsQuery_VariablesAdapter INSTANCE;
+  }
+
 }
 
 package com.gu.recipe.backend.graphql.generated.selections {
@@ -1655,6 +1727,12 @@ package com.gu.recipe.backend.graphql.generated.selections {
     method @InaccessibleFromKotlin public java.util.List<com.apollographql.apollo.api.CompiledSelection> get__root();
     property public java.util.List<com.apollographql.apollo.api.CompiledSelection> __root;
     field public static final com.gu.recipe.backend.graphql.generated.selections.GetRecipeBatchQuerySelections INSTANCE;
+  }
+
+  public final class PopularSearchTermsQuerySelections {
+    method @InaccessibleFromKotlin public java.util.List<com.apollographql.apollo.api.CompiledSelection> get__root();
+    property public java.util.List<com.apollographql.apollo.api.CompiledSelection> __root;
+    field public static final com.gu.recipe.backend.graphql.generated.selections.PopularSearchTermsQuerySelections INSTANCE;
   }
 
 }
@@ -2173,6 +2251,7 @@ package com.gu.recipe.backend.graphql.repository {
     method public suspend Object? getDishOfTheDayContainer(com.gu.recipe.backend.graphql.generated.type.Regions region, com.gu.recipe.backend.graphql.generated.type.Editions edition, kotlin.coroutines.Continuation<? super com.gu.recipe.backend.graphql.GraphQlResult<com.gu.recipe.backend.graphql.generated.GetDishOfTheDayRecipeQuery.Container?>>);
     method public suspend Object? getFrontByRegion(com.gu.recipe.backend.graphql.generated.type.Regions region, com.gu.recipe.backend.graphql.generated.type.Editions edition, int recipesLimit, kotlin.coroutines.Continuation<? super com.gu.recipe.backend.graphql.GraphQlResult<? extends java.util.List<com.gu.recipe.backend.graphql.generated.GetFrontsByRegionQuery.Front>>>);
     method public suspend Object? getRecipeBatch(java.util.List<java.lang.String>? recipeIds, kotlin.coroutines.Continuation<? super com.gu.recipe.backend.graphql.GraphQlResult<? extends java.util.List<com.gu.recipe.backend.graphql.generated.GetRecipeBatchQuery.Recipe>>>);
+    method public suspend Object? popularSearchTerms(int limit, kotlin.coroutines.Continuation<? super com.gu.recipe.backend.graphql.GraphQlResult<com.gu.recipe.backend.graphql.generated.PopularSearchTermsQuery.Data>>);
     method public suspend Object? searchPreview(String terms, int limit, kotlin.coroutines.Continuation<? super com.gu.recipe.backend.graphql.GraphQlResult<com.gu.recipe.backend.graphql.generated.FeastSearchPreviewQuery.Data>>);
   }
 
@@ -2183,6 +2262,7 @@ package com.gu.recipe.backend.graphql.repository {
     method public suspend Object? getDishOfTheDayContainer(com.gu.recipe.backend.graphql.generated.type.Regions region, com.gu.recipe.backend.graphql.generated.type.Editions edition, kotlin.coroutines.Continuation<? super com.gu.recipe.backend.graphql.GraphQlResult<com.gu.recipe.backend.graphql.generated.GetDishOfTheDayRecipeQuery.Container?>>);
     method public suspend Object? getFrontByRegion(com.gu.recipe.backend.graphql.generated.type.Regions region, com.gu.recipe.backend.graphql.generated.type.Editions edition, int recipesLimit, kotlin.coroutines.Continuation<? super com.gu.recipe.backend.graphql.GraphQlResult<? extends java.util.List<com.gu.recipe.backend.graphql.generated.GetFrontsByRegionQuery.Front>>>);
     method public suspend Object? getRecipeBatch(java.util.List<java.lang.String>? recipeIds, kotlin.coroutines.Continuation<? super com.gu.recipe.backend.graphql.GraphQlResult<? extends java.util.List<com.gu.recipe.backend.graphql.generated.GetRecipeBatchQuery.Recipe>>>);
+    method public suspend Object? popularSearchTerms(int limit, kotlin.coroutines.Continuation<? super com.gu.recipe.backend.graphql.GraphQlResult<com.gu.recipe.backend.graphql.generated.PopularSearchTermsQuery.Data>>);
     method public suspend Object? searchPreview(String terms, int limit, kotlin.coroutines.Continuation<? super com.gu.recipe.backend.graphql.GraphQlResult<com.gu.recipe.backend.graphql.generated.FeastSearchPreviewQuery.Data>>);
   }
 
