@@ -13,19 +13,19 @@ type Chef {
 }
 
 type ChefBio {
-  bio: String
-
-  contributorId: String!
-
-  webUrl: String!
+  bylineLargeImageUrl: String
 
   bylineImageUrl: String
 
-  bylineLargeImageUrl: String
-
   webTitle: String!
 
+  contributorId: String!
+
   apiUrl: String
+
+  webUrl: String!
+
+  bio: String
 
   """
   returns all recipes
@@ -34,15 +34,15 @@ type ChefBio {
 }
 
 type ChefData {
-  bio: String
-
-  backgroundHex: String
-
-  image: String
-
   foregroundHex: String
 
   id: String!
+
+  image: String
+
+  backgroundHex: String
+
+  bio: String
 
   """
   Background information about this chef
@@ -74,26 +74,36 @@ enum ContentTypes {
   COLLECTION
 }
 
-type CustomMessage {
-  showChevron: Boolean!
+type CuratedAlongsideResult {
+  count: Int!
 
+  title: String!
+
+  recipe: Recipe!
+
+  collection: FeastAppContainer!
+}
+
+type CustomMessage {
   backgroundColor: AppColour!
 
-  foregroundColor: AppColour!
+  size: PromptSize!
+
+  showChevron: Boolean!
 
   image: String!
 
   isDismissable: Boolean!
 
-  title: String!
+  ctaLabel: String
 
   supporting: String
 
+  title: String!
+
   isIcon: Boolean!
 
-  size: PromptSize!
-
-  ctaLabel: String
+  foregroundColor: AppColour!
 }
 
 type CustomMessageInsert {
@@ -101,25 +111,25 @@ type CustomMessageInsert {
 }
 
 type FeastAppContainer {
-  hideFromFront: Boolean
-
-  darkPalette: Palette
-
-  identityId: String
-
-  body: String
-
-  image: String
-
-  lightPalette: Palette
-
-  title: String!
-
   excludedRegions: [String!]
 
   targetedRegions: [String!]
 
   id: uuid!
+
+  body: String
+
+  lightPalette: Palette
+
+  image: String
+
+  darkPalette: Palette
+
+  identityId: String
+
+  title: String!
+
+  hideFromFront: Boolean
 
   items: [item!]!
 }
@@ -143,9 +153,9 @@ A unique time
 scalar Instant
 
 type KeywordStats {
-  buckets: [StatBucket!]!
-
   docCountErrorUpperBound: Int!
+
+  buckets: [StatBucket!]!
 
   sumOtherDocCount: Int!
 }
@@ -173,25 +183,25 @@ enum OriginalMeasuringSystem {
 }
 
 type Palette {
-  backgroundHex: String
-
   foregroundHex: String
+
+  backgroundHex: String
 }
 
 type PrivateNote {
-  recipeId: String!
-
-  collectionId: String
-
-  lastModified: Instant!
-
-  noteText: String
-
   owner: Int!
+
+  recipeId: String!
 
   pk: Int
 
+  noteText: String
+
+  collectionId: String
+
   firstPersistedAt: Instant!
+
+  lastModified: Instant!
 }
 
 enum PromptSize {
@@ -285,7 +295,15 @@ enum RecentSearchTermsOrderBy {
 }
 
 type Recipe {
-  firstPublishedDate: LocalDateTime
+  canonicalArticle: String
+
+  lastModifiedDate: LocalDateTime
+
+  isAppReady: Boolean
+
+  composerId: String
+
+  id: String!
 
   difficultyLevel: String
 
@@ -293,25 +311,17 @@ type Recipe {
 
   originalMeasuringSystem: OriginalMeasuringSystem!
 
-  composerId: String
+  appExclusiveBranding: Boolean!
 
   publishedDate: LocalDateTime
 
-  lastModifiedDate: LocalDateTime
-
-  title: String
-
-  isAppReady: Boolean
+  firstPublishedDate: LocalDateTime
 
   bookCredit: String
 
-  canonicalArticle: String
-
-  appExclusiveBranding: Boolean!
+  title: String
 
   description: String
-
-  id: String!
 
   ingredients: [ingredientSection!]!
 
@@ -388,6 +398,16 @@ type Recipe {
   The number of people who've saved this recipe
   """
   savedByCount: Int!
+
+  """
+  Recipes with a similar title to this one
+  """
+  similarTitles(limit: Int!, diets: [String!], sponsor: String, maxSimilarity: Float, minSimilarity: Float): [Recipe!]!
+
+  """
+  other recipes that this recipes has shared editorial containers with
+  """
+  curatedInContainers(limit: Int!): [CuratedAlongsideResult!]!
 }
 
 """
@@ -460,17 +480,17 @@ type RecipeReference {
 type SavedCollection {
   softDeleted: Boolean!
 
+  owner: Int!
+
   contentType: ContentTypes!
 
-  title: String!
+  collectionType: CollectionTypes!
 
   collectionId: String!
 
   lastModified: Instant!
 
-  collectionType: CollectionTypes!
-
-  owner: Int!
+  title: String!
 
   """
   Recipes saved to this collection
@@ -491,9 +511,9 @@ type SavedCollection {
 type SavedRecipe {
   collectionId: String
 
-  lastModified: Instant!
-
   firstPersistedAt: Instant!
+
+  lastModified: Instant!
 
   """
   Content of the saved recipe
@@ -559,9 +579,9 @@ type SearchHit {
 }
 
 type SearchResponse {
-  stats: StatsSection
-
   maxScore: Float
+
+  stats: StatsSection
 
   """
   The results of the search
@@ -610,41 +630,41 @@ enum SortableDates {
 }
 
 type SponsorData {
+  sponsorLogoWidth: Int
+
   sponsorLink: String!
 
-  highContrastSponsorLogo: String
+  highContrastSponsorLogoWidth: Int
 
   highContrastSponsorLogoHeight: Int
 
-  sponsorshipType: String!
-
-  highContrastSponsorLogoWidth: Int
+  sponsorName: String!
 
   sponsorLogo: String!
 
   sponsorLogoHeight: Int
 
-  sponsorName: String!
+  highContrastSponsorLogo: String
 
-  sponsorLogoWidth: Int
+  sponsorshipType: String!
 }
 
 type StatBucket {
-  docCount: Int!
-
   key: String!
+
+  docCount: Int!
 }
 
 type StatsSection {
-  suitableForDietIds: KeywordStats
-
-  mealTypeIds: KeywordStats
+  cuisineIds: KeywordStats
 
   bylines: KeywordStats
 
+  mealTypeIds: KeywordStats
+
   contributors: KeywordStats
 
-  cuisineIds: KeywordStats
+  suitableForDietIds: KeywordStats
 }
 
 type SubCollection {
@@ -652,19 +672,19 @@ type SubCollection {
 }
 
 type SubCollectionData {
-  darkPalette: Palette
+  id: uuid
 
   body: String
 
+  lightPalette: Palette
+
   image: String
 
-  lightPalette: Palette
+  darkPalette: Palette
 
   title: String!
 
   byline: String
-
-  id: uuid
 
   """
   The recipes that make up this collection
@@ -673,9 +693,9 @@ type SubCollectionData {
 }
 
 type SuggestedContributor {
-  type: SuggestedFilterType!
-
   id: String!
+
+  type: SuggestedFilterType!
 
   """
   Information about this chef
@@ -684,9 +704,9 @@ type SuggestedContributor {
 }
 
 type SuggestedFilter {
-  type: SuggestedFilterType!
-
   id: String!
+
+  type: SuggestedFilterType!
 }
 
 """
